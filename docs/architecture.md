@@ -18,6 +18,9 @@ flowchart TD
     result --> render[render.render_scan]
     result --> html[htmlreport.build_html]
     result --> json[JSON payload]
+    result --> baseline[baseline.compare]
+    baseline --> render
+    baseline --> html
 ```
 
 ## Stages
@@ -45,6 +48,12 @@ flowchart TD
 7. **Score** (`scoring.py`, `scan.compute_scores`). Six independent sub-scores,
    documented in `docs/scoring.md`.
 8. **Render** (`render.py`, `htmlreport.py`). Pure functions of `ScanResult`.
+9. **Baseline** (`baseline.py`). `snapshot` serialises a scan as the baseline
+   document (score, sub-scores, every finding). `compare` turns the current scan
+   and a loaded baseline into a `BaselineDiff`: finding multisets keyed on
+   (rule, file, title) give the added and resolved lists, and the sub-score map
+   gives the movement. The terminal renderer and the HTML dashboard both accept
+   that diff and render the same facts.
 
 ## Design constraints
 
@@ -55,3 +64,8 @@ flowchart TD
 * **Determinism.** Sets are only used for membership, never for ordering.
   Findings sort on (severity, path, line, rule). JSON keys follow the dataclass
   definition order, not dictionary insertion accidents.
+* **Baselines are plain documents.** A baseline is the JSON written by
+  `scan --save-baseline`; it is validated on load (`baseline.load_baseline`) and
+  never carries state the scanner has to migrate. A baseline stored inside the
+  scanned tree is passed to the walker as an ignore pattern, so a snapshot never
+  measures itself.

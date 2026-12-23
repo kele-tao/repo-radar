@@ -191,3 +191,111 @@ def test_broken_config_warns_on_stderr(tmp_path: Path, capsys) -> None:
     code, _, err = run(capsys, ["scan", str(tmp_path), "--no-git", "--json"])
     assert code == 0
     assert "config" in err
+
+
+def test_scan_save_baseline_writes_a_snapshot(clean_repo: Path, tmp_path: Path,
+                                              capsys) -> None:
+    target = tmp_path / "base.json"
+    code, out, err = run(capsys, ["scan", str(clean_repo), "--no-git",
+                                  "--save-baseline", str(target), "--no-colour"])
+    assert code == 0
+    assert target.is_file()
+    document = json.loads(target.read_text(encoding="utf-8"))
+    assert document["schema"] == "repo-radar-baseline/1"
+    assert isinstance(document["findings"], list)
+    assert all("rule" in finding for finding in document["findings"])
+    assert "wrote baseline" in err
+    assert "BASELINE" not in out
+
+
+def test_scan_baseline_prints_the_diff_section(clean_repo: Path, tmp_path: Path,
+                                               capsys) -> None:
+    target = tmp_path / "base.json"
+    run(capsys, ["scan", str(clean_repo), "--no-git", "--save-baseline", str(target)])
+    code, out, _ = run(capsys, ["scan", str(clean_repo), "--no-git",
+                                "--baseline", str(target), "--no-colour"])
+    assert code == 0
+    assert "BASELINE" in out
+    assert "= 0.0" in out
+    assert "+0 new" in out
+    assert target.name in out
+
+
+def test_scan_baseline_missing_file_is_a_usage_error(clean_repo: Path, tmp_path: Path,
+                                                     capsys) -> None:
+    code, _, err = run(capsys, ["scan", str(clean_repo), "--no-git",
+                                "--baseline", str(tmp_path / "absent.json")])
+    assert code == 2
+    assert "baseline file not found" in err
+
+
+def test_scan_baseline_json_carries_the_diff(clean_repo: Path, tmp_path: Path,
+                                             capsys) -> None:
+    target = tmp_path / "base.json"
+    run(capsys, ["scan", str(clean_repo), "--no-git", "--save-baseline", str(target)])
+    code, out, _ = run(capsys, ["scan", str(clean_repo), "--no-git",
+                                "--baseline", str(target), "--json"])
+    assert code == 0
+    payload = json.loads(out)
+    assert payload["baseline"]["delta"] == 0.0
+    assert set(payload["baseline"]["sub_deltas"]) == set(payload["sub_scores"])
+
+
+def test_scan_without_baseline_leaves_json_field_empty(clean_repo: Path, capsys) -> None:
+    code, out, _ = run(capsys, ["scan", str(clean_repo), "--no-git", "--json"])
+    assert code == 0
+    assert json.loads(out)["baseline"] is None
+
+
+def test_baseline_inside_the_repo_is_excluded_from_the_scan(clean_repo: Path,
+                                                            capsys) -> None:
+    target = clean_repo / "baseline.json"
+    code, out, _ = run(capsys, ["scan", str(clean_repo), "--no-git",
+                                "--save-baseline", str(target), "--json"])
+    assert code == 0
+    first = json.loads(out)["totals"]["files"]
+    code, out, _ = run(capsys, ["scan", str(clean_repo), "--no-git",
+                                "--baseline", str(target), "--json"])
+    payload = json.loads(out)
+    assert code == 0
+    assert payload["totals"]["files"] == first
+    assert payload["baseline"]["delta"] == 0.0
+    assert "JSON" not in {entry["language"] for entry in payload["languages"]}
+
+
+def test_max_drop_requires_a_baseline(clean_repo: Path, capsys) -> None:
+    code, _, err = run(capsys, ["scan", str(clean_repo), "--no-git", "--max-drop", "1"])
+    assert code == 2
+    assert "--max-drop needs --baseline" in err
+
+
+def test_max_drop_exits_one_when_the_score_falls(clean_repo: Path, tmp_path: Path,
+                                                 capsys) -> None:
+    target = tmp_path / "base.json"
+    run(capsys, ["scan", str(clean_repo), "--no-git", "--save-baseline", str(target)])
+    document = json.loads(target.read_text(encoding="utf-8"))
+    document["score"] = document["score"] + 10.0
+    target.write_text(json.dumps(document), encoding="utf-8")
+    code, _, err = run(capsys, ["scan", str(clean_repo), "--no-git", "--baseline",
+                                str(target), "--max-drop", "1", "--quiet"])
+    assert code == 1
+    assert "score dropped" in err
+
+
+def test_max_drop_allows_small_movements(clean_repo: Path, tmp_path: Path, capsys) -> None:
+    target = tmp_path / "base.json"
+    run(capsys, ["scan", str(clean_repo), "--no-git", "--save-baseline", str(target)])
+    code, _, _ = run(capsys, ["scan", str(clean_repo), "--no-git", "--baseline",
+                              str(target), "--max-drop", "5", "--quiet"])
+    assert code == 0
+
+
+def test_report_embeds_the_baseline_panel(clean_repo: Path, tmp_path: Path, capsys) -> None:
+    baseline = tmp_path / "base.json"
+    run(capsys, ["scan", str(clean_repo), "--no-git", "--save-baseline", str(baseline)])
+    out_file = tmp_path / "report.html"
+    code, out, _ = run(capsys, ["report", str(clean_repo), "--out", str(out_file),
+                                "--no-git", "--baseline", str(baseline), "--no-colour"])
+    assert code == 0
+    assert 'id="baseline"' in out_file.read_text(encoding="utf-8")
+    assert "wrote" in out

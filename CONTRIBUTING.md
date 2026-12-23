@@ -30,4 +30,9 @@ ruff check .
 - [ ] `pytest -q` is green and the test count in the README matches reality.
 - [ ] `ruff check .` is clean.
 - [ ] `python -m repo_radar scan examples/demo-repo` still renders correctly.
-- [ ] `docs/screenshot.png` regenerated if the terminal output changed.
+- [ ] `python scripts/make_artifacts.py` run if the terminal output, the dashboard
+      or the benchmark changed: it refreshes `docs/screenshot.png`,
+      `docs/baseline.png`, `docs/dashboard.png`, `docs/demo_scan.json` and the
+      performance table.
+- [ ] Any new CLI flag is covered in `README.md`, `README.zh-CN.md` and
+      `tests/test_cli.py`.

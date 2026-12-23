@@ -1,105 +1,328 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="generator" content="repo-radar 1.1.0">
 <title>repo-radar · demo-repo</title><style>
-:root { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin:0; background:#0b0f17; color:#d7dee9;
-  font:14px/1.55 ui-sans-serif,-apple-system,'Segoe UI',Roboto,sans-serif; }
-.wrap { max-width:1040px; margin:0 auto; padding:40px 32px 64px; }
-header { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; }
-h1 { font-size:26px; margin:0 0 4px; letter-spacing:-.01em; }
-h1 span { color:#4ade80; }
-h2 { font-size:13px; text-transform:uppercase; letter-spacing:.12em;
-  color:#7c8ba1; margin:36px 0 12px; font-weight:600; }
-.sub { color:#8b9bb4; font-size:13px; }
-.scorebox { text-align:right; min-width:190px; }
-.score { font-size:52px; font-weight:700; line-height:1; letter-spacing:-.03em; }
-.grade { display:inline-block; margin-top:6px; padding:3px 10px; border-radius:999px;
-  font-size:12px; font-weight:700; letter-spacing:.06em; }
-.grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:26px; }
-.card { background:#111827; border:1px solid #1f2937; border-radius:12px; padding:14px 16px; }
-.card .k { color:#8b9bb4; font-size:11px; text-transform:uppercase; letter-spacing:.1em; }
-.card .v { font-size:22px; font-weight:600; margin-top:4px; }
-.card .m { color:#6b7280; font-size:12px; margin-top:2px; }
-table { width:100%; border-collapse:collapse; font-size:13.5px; }
-th { text-align:left; color:#7c8ba1; font-weight:600; font-size:11px;
-  text-transform:uppercase; letter-spacing:.09em; padding:6px 10px 6px 0;
-  border-bottom:1px solid #1f2937; }
-td { padding:7px 10px 7px 0; border-bottom:1px solid #151d2b; vertical-align:top; }
-tr:last-child td { border-bottom:none; }
-.mono { font-family:ui-monospace,'Cascadia Mono',Consolas,monospace; }
+:root {
+  color-scheme: dark;
+  --bg:#070b13; --panel:#0f1725; --panel2:#0b1320; --line:#1b2738; --line2:#141f2e;
+  --text:#e3e9f2; --muted:#8ea0b9; --faint:#5d6d85; --track:#16202f;
+  --shadow:0 22px 50px rgba(0,0,0,.45); --hi:rgba(255,255,255,.035);
+  --green:#4ade80; --yellow:#fbbf24; --red:#f87171; --cyan:#38bdf8; --violet:#a78bfa;
+  --link:#93c5fd;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:#eef2f8; --panel:#ffffff; --panel2:#f6f8fc; --line:#dbe4ef; --line2:#e8eef6;
+  --text:#101828; --muted:#4a5b74; --faint:#8190a6; --track:#e6ecf4;
+  --shadow:0 14px 34px rgba(16,24,40,.08); --hi:rgba(16,24,40,.025);
+  --link:#1d4ed8;
+}
+html { scroll-behavior: smooth; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font:14px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 480px at 88% -8%,rgba(74,222,128,.10),transparent 60%),
+                   radial-gradient(760px 420px at -10% 4%,rgba(56,189,248,.10),transparent 58%); }
+.mono { font-family:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",Menlo,monospace; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:16px;
+  padding:12px 28px; border-bottom:1px solid var(--line2); background:var(--bg);
+  position:sticky; top:0; z-index:9; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:15px; letter-spacing:-.01em; }
+.brand .mark { color:var(--green); display:inline-flex; align-items:center; }
+.brand .ver { color:var(--faint); font-weight:600; font-size:11.5px; border:1px solid var(--line);
+  padding:1px 8px; border-radius:999px; }
+.actions { display:flex; align-items:center; gap:10px; }
+.ghost { display:inline-flex; align-items:center; gap:6px; background:transparent; color:var(--muted);
+  border:1px solid var(--line); border-radius:8px; padding:5px 11px; font:inherit; font-size:12.5px;
+  cursor:pointer; text-decoration:none; transition:color .15s, border-color .15s, background .15s; }
+.ghost:hover { color:var(--text); border-color:var(--faint); background:var(--hi); }
+.wrap { max-width:1080px; margin:0 auto; padding:30px 28px 64px; }
+h2 { font-size:12px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted);
+  margin:38px 0 12px; font-weight:700; }
+.hero { display:grid; grid-template-columns:1fr auto; gap:28px; align-items:center;
+  padding:26px 28px; border:1px solid var(--line); border-radius:18px;
+  background:linear-gradient(135deg,var(--panel) 0%,var(--panel2) 100%); box-shadow:var(--shadow); }
+.eyebrow { font-size:11px; text-transform:uppercase; letter-spacing:.16em; color:var(--faint); font-weight:700; }
+h1 { font-size:30px; line-height:1.15; margin:6px 0 8px; letter-spacing:-.02em; }
+.path { color:var(--muted); font-size:12.5px; word-break:break-all; }
+.pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.chip-soft { background:var(--track); color:var(--muted); border-radius:999px; padding:3px 11px; font-size:12px; }
+.verdict { margin:14px 0 0; font-size:14px; }
+.hero-score { display:flex; flex-direction:column; align-items:center; gap:10px; min-width:186px; }
+.score-wrap { position:relative; width:150px; height:150px; }
+.ring { display:block; }
+.ring-track { fill:none; stroke:var(--track); stroke-width:12; }
+.ring-value { fill:none; stroke-width:12; stroke-linecap:round; transform:rotate(-90deg);
+  transform-origin:75px 75px; }
+.score-centre { position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; }
+.score-num { font-size:42px; font-weight:800; line-height:1; letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums; }
+.score-den { color:var(--faint); font-size:12px; margin-top:3px; }
+.grade { display:inline-block; padding:3px 12px; border-radius:999px; font-size:11.5px;
+  font-weight:800; letter-spacing:.08em; }
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:16px; }
+.tile { position:relative; background:var(--panel); border:1px solid var(--line);
+  border-radius:14px; padding:14px 16px 13px; overflow:hidden;
+  transition:border-color .15s, transform .15s; }
+.tile::before { content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:var(--c, var(--line)); }
+.tile:hover { border-color:var(--faint); transform:translateY(-1px); }
+.tile-k { color:var(--faint); font-size:11px; text-transform:uppercase; letter-spacing:.1em;
+  font-weight:700; }
+.tile-v { font-size:23px; font-weight:700; margin-top:5px; letter-spacing:-.01em; }
+.tile-m { color:var(--muted); font-size:12px; margin-top:2px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; }
+.scores { display:grid; grid-template-columns:1fr 1fr; gap:12px 20px; }
+.score { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+  padding:13px 16px 12px; }
+.score-head { display:flex; align-items:baseline; gap:10px; }
+.score-name { font-weight:700; font-size:13.5px; }
+.score-val { margin-left:auto; font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+.score-weight { color:var(--faint); font-size:11.5px; min-width:34px; text-align:right; }
+.track { height:8px; border-radius:999px; background:var(--track); margin-top:9px; overflow:hidden; }
+.fill { display:block; height:100%; border-radius:999px; }
+.score-hint { color:var(--faint); font-size:11.5px; margin-top:7px; }
+.langs { display:flex; gap:30px; align-items:center; background:var(--panel);
+  border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+.donut-wrap { position:relative; width:164px; height:164px; flex:0 0 auto; }
+.donut-track { fill:none; stroke:var(--track); }
+.donut-centre { position:absolute; inset:0; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; }
+.donut-centre b { font-size:22px; font-weight:800; letter-spacing:-.02em; }
+.donut-centre span { color:var(--faint); font-size:11px; }
+.lang-list { flex:1; display:grid; gap:8px; min-width:0; }
+.lang-row { display:grid; grid-template-columns:12px 108px 1fr 78px 60px; align-items:center;
+  gap:10px; font-size:13px; }
+.dot { width:10px; height:10px; border-radius:3px; display:inline-block; }
+.lang-name { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.lang-bar { height:6px; border-radius:999px; background:var(--track); overflow:hidden; }
+.lang-bar i { display:block; height:100%; border-radius:999px; }
 .num { text-align:right; font-variant-numeric:tabular-nums; }
-.pill { display:inline-block; padding:1px 7px; border-radius:999px; font-size:11px;
-  font-weight:700; letter-spacing:.04em; }
-.rule { color:#6b7280; font-family:ui-monospace,Consolas,monospace; font-size:12px; }
-.path { color:#93c5fd; font-family:ui-monospace,Consolas,monospace; font-size:12px; }
-.legend { display:flex; gap:14px; flex-wrap:wrap; color:#8b9bb4; font-size:12px; margin-top:8px; }
-.dot { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; }
-footer { margin-top:40px; color:#4b5563; font-size:12px; }
-</style></head><body><div class="wrap">
-<header><div><h1>repo-radar</h1>
-<div class="sub mono">D:\代码\GitHub代码\repo-radar\examples\demo-repo</div>
-<div class="sub">22 files · 8.1 KB · 171 code lines · scanned in 1910 ms</div>
-</div><div class="scorebox">
-<div class="score" style="color:#4ade80">89<span style="font-size:20px;color:#4b5563">/100</span></div>
-<div class="grade" style="background:#4ade8022;color:#4ade80;border:1px solid #4ade8055">GRADE B</div>
-<div class="sub" style="margin-top:10px">Healthy with 0 high-severity findings to tidy.</div></div></header>
-<div class="grid">
-<div class="card"><div class="k">code lines</div><div class="v">171</div><div class="m">46% comment</div></div>
-<div class="card"><div class="k">files</div><div class="v">22</div><div class="m">8.1 KB</div></div>
-<div class="card"><div class="k">languages</div><div class="v">10</div><div class="m">Python · Markdown · YAML</div></div>
-<div class="card"><div class="k">entry points</div><div class="v">3</div><div class="m">pytest, vitest</div></div>
-<div class="card"><div class="k">dependencies</div><div class="v">5</div><div class="m">80% pinned</div></div>
-<div class="card"><div class="k">git history</div><div class="v">92</div><div class="m">6 authors · 249 days</div></div>
+.muted { color:var(--muted); }
+.faint { color:var(--faint); }
+.sevbar { display:flex; height:8px; border-radius:999px; overflow:hidden;
+  background:var(--track); margin-bottom:14px; max-width:340px; }
+.sevbar span { display:block; height:100%; }
+.toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:12px; margin-bottom:12px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { display:inline-flex; align-items:center; gap:7px; background:var(--panel);
+  color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:5px 12px;
+  font:inherit; font-size:12.5px; font-weight:600; cursor:pointer;
+  transition:color .15s, border-color .15s, background .15s; }
+.chip i { width:8px; height:8px; border-radius:50%; display:inline-block; }
+.chip b { color:var(--faint); font-weight:700; }
+.chip:hover { color:var(--text); border-color:var(--faint); }
+.chip.active { color:var(--text); border-color:var(--green); background:var(--hi); }
+.search input { width:240px; background:var(--panel); border:1px solid var(--line);
+  border-radius:9px; color:var(--text); padding:7px 12px; font:inherit; font-size:13px;
+  outline:none; }
+.search input:focus { border-color:var(--cyan); }
+.search input::placeholder { color:var(--faint); }
+table { width:100%; border-collapse:collapse; font-size:13.5px; }
+th { text-align:left; color:var(--faint); font-weight:700; font-size:10.5px;
+  text-transform:uppercase; letter-spacing:.1em; padding:8px 10px 8px 0;
+  border-bottom:1px solid var(--line); }
+td { padding:9px 10px 9px 0; border-bottom:1px solid var(--line2); vertical-align:top; }
+tbody tr:hover { background:var(--hi); }
+.badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:10.5px;
+  font-weight:800; letter-spacing:.06em; }
+.rule { color:var(--faint); font-family:ui-monospace,Consolas,monospace; font-size:12px;
+  white-space:nowrap; }
+.path { color:var(--link); font-family:ui-monospace,Consolas,monospace; font-size:12px; }
+.f-title { font-weight:600; }
+.f-detail { color:var(--muted); font-size:12px; }
+.empty { padding:18px; text-align:center; color:var(--faint); border:1px dashed var(--line);
+  border-radius:12px; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:14px;
+  padding:16px 18px; }
+.churn { display:grid; gap:9px; }
+.churn-row { display:grid; grid-template-columns:230px 1fr 230px; gap:14px;
+  align-items:center; font-size:13px; }
+.churn-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.churn-track { height:8px; border-radius:999px; background:var(--track); overflow:hidden; }
+.churn-fill { display:block; height:100%; border-radius:999px;
+  background:linear-gradient(90deg,#38bdf8,#4ade80); }
+.churn-meta { color:var(--muted); font-size:12px; text-align:right; white-space:nowrap; }
+.diff { background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  padding:16px 20px; margin-top:16px; }
+.diff-head { display:flex; flex-wrap:wrap; align-items:center; gap:14px; }
+.diff-score { font-size:22px; font-weight:800; letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums; }
+.diff-delta { padding:3px 10px; border-radius:999px; font-weight:800; font-size:12.5px; }
+.diff-delta.up { color:#34d399; background:rgba(52,211,153,.15); }
+.diff-delta.down { color:#f87171; background:rgba(248,113,113,.15); }
+.diff-delta.flat { color:var(--muted); background:var(--track); }
+.diff-sub { color:var(--faint); font-size:12px; margin-left:auto; }
+.diff-moves { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.move { display:inline-flex; gap:7px; align-items:center; background:var(--track);
+  border-radius:8px; padding:3px 10px; font-size:12px; }
+.move b { font-variant-numeric:tabular-nums; }
+.move.up b { color:#34d399; }
+.move.down b { color:#f87171; }
+.diff-list { margin-top:12px; display:grid; gap:6px; }
+.diff-item { display:flex; flex-wrap:wrap; align-items:center; gap:10px; font-size:12.5px; }
+footer { margin-top:44px; padding-top:18px; border-top:1px solid var(--line2);
+  color:var(--faint); font-size:12px; display:flex; justify-content:space-between;
+  gap:16px; flex-wrap:wrap; }
+footer a { color:var(--muted); text-decoration:none; }
+footer a:hover { color:var(--text); }
+@media (max-width: 840px) {
+  .wrap { padding:20px 16px 48px; }
+  .hero { grid-template-columns:1fr; }
+  .tiles { grid-template-columns:1fr 1fr; }
+  .scores { grid-template-columns:1fr; }
+  .langs { flex-direction:column; align-items:stretch; }
+  .churn-row { grid-template-columns:1fr; }
+  .search input { width:100%; }
+}
+@media print {
+  .topbar { position:static; }
+  .toolbar { display:none; }
+}
+</style></head><body>
+<header class="topbar"><div class="brand"><svg class="mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><circle cx="9" cy="9" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".8"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/></svg><span>repo-radar</span><span class="ver">v1.1.0</span></div><div class="actions"><a class="ghost" href="https://github.com/kele-tao/repo-radar">GitHub</a><button class="ghost" id="theme-toggle" type="button" aria-label="Toggle colour theme"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8a6.2 6.2 0 0 1 0 12.4z" fill="currentColor"/></svg>Theme</button></div></header>
+<main class="wrap">
+<section class="hero"><div class="hero-copy">
+<div class="eyebrow">repository health report</div>
+<h1>repo-radar</h1>
+<div class="path mono">D:\代码\GitHub代码\repo-radar\examples\demo-repo</div>
+<div class="pills">
+<span class="chip-soft">22 files</span>
+<span class="chip-soft">8.1 KB</span>
+<span class="chip-soft">171 code lines</span>
+<span class="chip-soft">scanned in 476 ms</span>
 </div>
-<h2>Sub-scores</h2><table>
-<tr><td style="width:150px" class="mono">risk</td><td style="width:180px"><svg width="160" height="9" viewBox="0 0 160 9" role="img" aria-label="95 out of 100"><rect x="0" y="0" width="160" height="9" rx="4" fill="#1f2937"/><rect x="0" y="0" width="151.7" height="9" rx="4" fill="#4ade80"/></svg></td><td class="num" style="width:60px">94.8</td><td class="num" style="width:70px;color:#6b7280">30% weight</td><td style="color:#6b7280;font-size:12px">inverse of severity-weighted findings, damped by code size</td></tr>
-<tr><td style="width:150px" class="mono">tests</td><td style="width:180px"><svg width="160" height="9" viewBox="0 0 160 9" role="img" aria-label="100 out of 100"><rect x="0" y="0" width="160" height="9" rx="4" fill="#1f2937"/><rect x="0" y="0" width="160.0" height="9" rx="4" fill="#4ade80"/></svg></td><td class="num" style="width:60px">100.0</td><td class="num" style="width:70px;color:#6b7280">20% weight</td><td style="color:#6b7280;font-size:12px">test tree, framework detection, test/code ratio</td></tr>
-<tr><td style="width:150px" class="mono">docs</td><td style="width:180px"><svg width="160" height="9" viewBox="0 0 160 9" role="img" aria-label="90 out of 100"><rect x="0" y="0" width="160" height="9" rx="4" fill="#1f2937"/><rect x="0" y="0" width="144.0" height="9" rx="4" fill="#4ade80"/></svg></td><td class="num" style="width:60px">90.0</td><td class="num" style="width:70px;color:#6b7280">15% weight</td><td style="color:#6b7280;font-size:12px">README size, docs/ presence, comment ratio, licence</td></tr>
-<tr><td style="width:150px" class="mono">dependencies</td><td style="width:180px"><svg width="160" height="9" viewBox="0 0 160 9" role="img" aria-label="78 out of 100"><rect x="0" y="0" width="160" height="9" rx="4" fill="#1f2937"/><rect x="0" y="0" width="124.8" height="9" rx="4" fill="#fbbf24"/></svg></td><td class="num" style="width:60px">78.0</td><td class="num" style="width:70px;color:#6b7280">15% weight</td><td style="color:#6b7280;font-size:12px">pin ratio, lockfile, manifest presence, count</td></tr>
-<tr><td style="width:150px" class="mono">hygiene</td><td style="width:180px"><svg width="160" height="9" viewBox="0 0 160 9" role="img" aria-label="86 out of 100"><rect x="0" y="0" width="160" height="9" rx="4" fill="#1f2937"/><rect x="0" y="0" width="137.9" height="9" rx="4" fill="#4ade80"/></svg></td><td class="num" style="width:60px">86.2</td><td class="num" style="width:70px;color:#6b7280">10% weight</td><td style="color:#6b7280;font-size:12px">readme/licence/CI/hooks/docker + entry-point clarity</td></tr>
-<tr><td style="width:150px" class="mono">history</td><td style="width:180px"><svg width="160" height="9" viewBox="0 0 160 9" role="img" aria-label="72 out of 100"><rect x="0" y="0" width="160" height="9" rx="4" fill="#1f2937"/><rect x="0" y="0" width="114.4" height="9" rx="4" fill="#fbbf24"/></svg></td><td class="num" style="width:60px">71.5</td><td class="num" style="width:70px;color:#6b7280">10% weight</td><td style="color:#6b7280;font-size:12px">commit volume, authorship spread, uncommitted churn</td></tr>
-</table>
-<h2>Language mix</h2><div style="display:flex;gap:28px;align-items:center">
-<svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="language mix"><circle r="58.00" cx="66.00" cy="66.00" fill="none" stroke="#1f2937" stroke-width="16"/><circle r="58.00" cx="66.00" cy="66.00" fill="none" stroke="#4ade80" stroke-width="16" stroke-dasharray="198.25 166.18" stroke-dashoffset="-0.00" transform="rotate(-90 66.00 66.00)"/><circle r="58.00" cx="66.00" cy="66.00" fill="none" stroke="#e2e8f0" stroke-width="16" stroke-dasharray="53.21 311.22" stroke-dashoffset="-198.25" transform="rotate(-90 66.00 66.00)"/><circle r="58.00" cx="66.00" cy="66.00" fill="none" stroke="#94a3b8" stroke-width="16" stroke-dasharray="19.31 345.11" stroke-dashoffset="-251.45" transform="rotate(-90 66.00 66.00)"/><circle r="58.00" cx="66.00" cy="66.00" fill="none" stroke="#facc15" stroke-width="16" stroke-dasharray="17.13 347.30" stroke-dashoffset="-270.77" transform="rotate(-90 66.00 66.00)"/><circle r="58.00" cx="66.00" cy="66.00" fill="none" stroke="#64748b" stroke-width="16" stroke-dasharray="17.13 347.30" stroke-dashoffset="-287.90" transform="rotate(-90 66.00 66.00)"/><circle r="58.00" cx="66.00" cy="66.00" fill="none" stroke="#38bdf8" stroke-width="16" stroke-dasharray="14.94 349.48" stroke-dashoffset="-305.02" transform="rotate(-90 66.00 66.00)"/></svg>
-<table style="flex:1">
-<tr><td><span class="dot" style="background:#4ade80"></span>Python</td><td class="num mono">93</td><td class="num" style="color:#6b7280">54.4%</td><td class="num" style="color:#6b7280">9 files</td></tr>
-<tr><td><span class="dot" style="background:#e2e8f0"></span>Markdown</td><td class="num mono">25</td><td class="num" style="color:#6b7280">14.6%</td><td class="num" style="color:#6b7280">2 files</td></tr>
-<tr><td><span class="dot" style="background:#94a3b8"></span>YAML</td><td class="num mono">9</td><td class="num" style="color:#6b7280">5.3%</td><td class="num" style="color:#6b7280">1 files</td></tr>
-<tr><td><span class="dot" style="background:#facc15"></span>JavaScript</td><td class="num mono">8</td><td class="num" style="color:#6b7280">4.7%</td><td class="num" style="color:#6b7280">2 files</td></tr>
-<tr><td><span class="dot" style="background:#64748b"></span>Other</td><td class="num mono">8</td><td class="num" style="color:#6b7280">4.7%</td><td class="num" style="color:#6b7280">3 files</td></tr>
-<tr><td><span class="dot" style="background:#38bdf8"></span>JSON</td><td class="num mono">7</td><td class="num" style="color:#6b7280">4.1%</td><td class="num" style="color:#6b7280">1 files</td></tr>
-</table></div>
-<h2>Top findings</h2>
-<div class="legend">
-<span><span class="dot" style="background:#f87171"></span>0 high</span>
-<span><span class="dot" style="background:#fbbf24"></span>2 medium</span>
-<span><span class="dot" style="background:#38bdf8"></span>0 low</span>
-<span><span class="dot" style="background:#94a3b8"></span>0 info</span>
-</div><table style="margin-top:10px"><tr><th>sev</th><th>rule</th><th>finding</th><th>location</th></tr>
-<tr><td><span class="pill" style="background:#fbbf2422;color:#fbbf24">MEDIUM</span></td><td class="rule">RR012</td><td>File is never imported<div style="color:#6b7280;font-size:12px">no module imports this file</div></td><td class="path">src/pulse/legacy_exporter.py</td></tr>
-<tr><td><span class="pill" style="background:#fbbf2422;color:#fbbf24">MEDIUM</span></td><td class="rule">RR012</td><td>File is never imported<div style="color:#6b7280;font-size:12px">no module imports this file</div></td><td class="path">src/pulse/report.py</td></tr>
-</table>
-<h2>Most frequent rules</h2><table><tr><th>rule</th><th>count</th><th>title</th></tr>
-<tr><td class="rule">RR012</td><td class="num"><span class="pill" style="background:#fbbf2422;color:#fbbf24">2</span></td><td>File is never imported</td></tr>
-</table>
+<p class="verdict">Healthy with 0 high-severity findings to tidy.</p>
+</div><div class="hero-score">
+<div class="score-wrap"><svg class="ring" width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="health score 89 out of 100"><circle class="ring-track" cx="75" cy="75" r="60"/><circle class="ring-value" cx="75" cy="75" r="60" style="stroke:#4ade80;stroke-dasharray:376.99;stroke-dashoffset:39.96"/></svg><div class="score-centre"><span class="score-num" style="color:#4ade80">89</span><span class="score-den">/100</span></div></div>
+<div class="grade" style="background:#4ade801f;color:#4ade80;border:1px solid #4ade8055">GRADE B</div>
+</div></section>
+<div class="tiles">
+<div class="tile" style="--c:#4ade80"><div class="tile-k">code lines</div><div class="tile-v">171</div><div class="tile-m">46% comment</div></div>
+<div class="tile" style="--c:#38bdf8"><div class="tile-k">files</div><div class="tile-v">22</div><div class="tile-m">8.1 KB</div></div>
+<div class="tile" style="--c:#a78bfa"><div class="tile-k">languages</div><div class="tile-v">10</div><div class="tile-m">Python · Markdown · YAML</div></div>
+<div class="tile" style="--c:#fbbf24"><div class="tile-k">entry points</div><div class="tile-v">3</div><div class="tile-m">pytest, vitest</div></div>
+<div class="tile" style="--c:#f472b6"><div class="tile-k">dependencies</div><div class="tile-v">5</div><div class="tile-m">80% pinned</div></div>
+<div class="tile" style="--c:#22d3ee"><div class="tile-k">git history</div><div class="tile-v">92</div><div class="tile-m">6 authors · 249 days</div></div>
+</div>
+<h2>Sub-scores</h2><div class="scores">
+<div class="score"><div class="score-head"><span class="score-name">risk</span><span class="score-val">94.8</span><span class="score-weight">30%</span></div><div class="track"><i class="fill" style="width:94.8%;background:#4ade80"></i></div><div class="score-hint">inverse of severity-weighted findings, damped by code size</div></div>
+<div class="score"><div class="score-head"><span class="score-name">tests</span><span class="score-val">100.0</span><span class="score-weight">20%</span></div><div class="track"><i class="fill" style="width:100.0%;background:#4ade80"></i></div><div class="score-hint">test tree, framework detection, test/code ratio</div></div>
+<div class="score"><div class="score-head"><span class="score-name">docs</span><span class="score-val">90.0</span><span class="score-weight">15%</span></div><div class="track"><i class="fill" style="width:90.0%;background:#4ade80"></i></div><div class="score-hint">README size, docs/ presence, comment ratio, licence</div></div>
+<div class="score"><div class="score-head"><span class="score-name">dependencies</span><span class="score-val">78.0</span><span class="score-weight">15%</span></div><div class="track"><i class="fill" style="width:78.0%;background:#fbbf24"></i></div><div class="score-hint">pin ratio, lockfile, manifest presence, count</div></div>
+<div class="score"><div class="score-head"><span class="score-name">hygiene</span><span class="score-val">86.2</span><span class="score-weight">10%</span></div><div class="track"><i class="fill" style="width:86.2%;background:#4ade80"></i></div><div class="score-hint">readme/licence/CI/hooks/docker + entry-point clarity</div></div>
+<div class="score"><div class="score-head"><span class="score-name">history</span><span class="score-val">71.5</span><span class="score-weight">10%</span></div><div class="track"><i class="fill" style="width:71.5%;background:#fbbf24"></i></div><div class="score-hint">commit volume, authorship spread, uncommitted churn</div></div>
+</div>
+<h2>Language mix</h2><div class="langs">
+<div class="donut-wrap"><svg width="164" height="164" viewBox="0 0 164 164" role="img" aria-label="language mix"><circle class="donut-track" r="73.00" cx="82.00" cy="82.00" stroke-width="18"/><circle r="73.00" cx="82.00" cy="82.00" fill="none" stroke="#4ade80" stroke-width="18" stroke-dasharray="249.52 209.15" stroke-dashoffset="-0.00" transform="rotate(-90 82.00 82.00)"/><circle r="73.00" cx="82.00" cy="82.00" fill="none" stroke="#e2e8f0" stroke-width="18" stroke-dasharray="66.97 391.71" stroke-dashoffset="-249.52" transform="rotate(-90 82.00 82.00)"/><circle r="73.00" cx="82.00" cy="82.00" fill="none" stroke="#94a3b8" stroke-width="18" stroke-dasharray="24.31 434.36" stroke-dashoffset="-316.48" transform="rotate(-90 82.00 82.00)"/><circle r="73.00" cx="82.00" cy="82.00" fill="none" stroke="#facc15" stroke-width="18" stroke-dasharray="21.56 437.11" stroke-dashoffset="-340.79" transform="rotate(-90 82.00 82.00)"/><circle r="73.00" cx="82.00" cy="82.00" fill="none" stroke="#64748b" stroke-width="18" stroke-dasharray="21.56 437.11" stroke-dashoffset="-362.35" transform="rotate(-90 82.00 82.00)"/><circle r="73.00" cx="82.00" cy="82.00" fill="none" stroke="#38bdf8" stroke-width="18" stroke-dasharray="18.81 439.87" stroke-dashoffset="-383.91" transform="rotate(-90 82.00 82.00)"/></svg><div class="donut-centre"><b>171</b><span>code lines</span></div></div>
+<div class="lang-list">
+<div class="lang-row"><span class="dot" style="background:#4ade80"></span><span class="lang-name">Python</span><span class="lang-bar"><i style="width:100.0%;background:#4ade80"></i></span><span class="num mono">93</span><span class="num faint">54.4%</span></div>
+<div class="lang-row"><span class="dot" style="background:#e2e8f0"></span><span class="lang-name">Markdown</span><span class="lang-bar"><i style="width:26.8%;background:#e2e8f0"></i></span><span class="num mono">25</span><span class="num faint">14.6%</span></div>
+<div class="lang-row"><span class="dot" style="background:#94a3b8"></span><span class="lang-name">YAML</span><span class="lang-bar"><i style="width:9.7%;background:#94a3b8"></i></span><span class="num mono">9</span><span class="num faint">5.3%</span></div>
+<div class="lang-row"><span class="dot" style="background:#facc15"></span><span class="lang-name">JavaScript</span><span class="lang-bar"><i style="width:8.6%;background:#facc15"></i></span><span class="num mono">8</span><span class="num faint">4.7%</span></div>
+<div class="lang-row"><span class="dot" style="background:#64748b"></span><span class="lang-name">Other</span><span class="lang-bar"><i style="width:8.6%;background:#64748b"></i></span><span class="num mono">8</span><span class="num faint">4.7%</span></div>
+<div class="lang-row"><span class="dot" style="background:#38bdf8"></span><span class="lang-name">JSON</span><span class="lang-bar"><i style="width:7.5%;background:#38bdf8"></i></span><span class="num mono">7</span><span class="num faint">4.1%</span></div>
+</div></div>
+<h2 id="findings">Top findings</h2>
+<div class="sevbar" aria-hidden="true">
+<span style="width:100.0%;background:#fbbf24"></span>
+</div>
+<div class="toolbar"><div class="chips" role="group" aria-label="Filter findings by severity">
+<button class="chip active" type="button" data-filter="all">All <b>2</b></button>
+<button class="chip" type="button" data-filter="high"><i style="background:#f87171"></i>High <b>0</b></button>
+<button class="chip" type="button" data-filter="medium"><i style="background:#fbbf24"></i>Medium <b>2</b></button>
+<button class="chip" type="button" data-filter="low"><i style="background:#38bdf8"></i>Low <b>0</b></button>
+<button class="chip" type="button" data-filter="info"><i style="background:#94a3b8"></i>Info <b>0</b></button>
+</div><label class="search"><input id="finding-search" type="search" placeholder="Search findings  ( / )" aria-label="Search findings" autocomplete="off"></label></div>
+<table id="findings-table"><thead><tr><th>severity</th><th>rule</th><th>finding</th><th>location</th></tr></thead><tbody>
+<tr class="finding" data-sev="medium" data-search="rr012 medium file is never imported no module imports this file src/pulse/legacy_exporter.py"><td><span class="badge" style="background:#fbbf241f;color:#fbbf24;border:1px solid #fbbf2444">MEDIUM</span></td><td class="rule">RR012</td><td><div class="f-title">File is never imported</div><div class="f-detail">no module imports this file</div></td><td class="path">src/pulse/legacy_exporter.py</td></tr>
+<tr class="finding" data-sev="medium" data-search="rr012 medium file is never imported no module imports this file src/pulse/report.py"><td><span class="badge" style="background:#fbbf241f;color:#fbbf24;border:1px solid #fbbf2444">MEDIUM</span></td><td class="rule">RR012</td><td><div class="f-title">File is never imported</div><div class="f-detail">no module imports this file</div></td><td class="path">src/pulse/report.py</td></tr>
+</tbody></table>
+<div class="empty" id="findings-empty" hidden>No findings match this filter.</div>
+<div class="sub faint" id="findings-count">Showing 2 of 2 findings</div>
+<h2>Most frequent rules</h2><table><thead><tr><th>rule</th><th>count</th><th>finding</th><th>how to fix</th></tr></thead><tbody>
+<tr><td class="rule">RR012</td><td><span class="badge" style="background:#fbbf241f;color:#fbbf24;border:1px solid #fbbf2444">2</span></td><td>File is never imported</td><td class="f-detail">Wire it up, turn it into a documented entry point, or delete it.</td></tr>
+</tbody></table>
 <h2>Churn hotspots</h2>
-<div class="sub">commit count x file size · 92 commits · 2024-01-05 to 2024-09-10</div>
-<svg width="320" height="72" viewBox="0 0 320 72" role="img" aria-label="churn distribution"><line x1="0" y1="71" x2="320" y2="71" stroke="#1f2937"/><rect x="5.8" y="12.0" width="20.5" height="60.0" rx="2" fill="#38bdf8" opacity="1.00"/><rect x="37.8" y="32.9" width="20.5" height="39.1" rx="2" fill="#38bdf8" opacity="0.81"/><rect x="69.8" y="45.9" width="20.5" height="26.1" rx="2" fill="#38bdf8" opacity="0.69"/><rect x="101.8" y="48.5" width="20.5" height="23.5" rx="2" fill="#38bdf8" opacity="0.67"/><rect x="133.8" y="51.1" width="20.5" height="20.9" rx="2" fill="#38bdf8" opacity="0.64"/><rect x="165.8" y="51.1" width="20.5" height="20.9" rx="2" fill="#38bdf8" opacity="0.64"/><rect x="197.8" y="53.7" width="20.5" height="18.3" rx="2" fill="#38bdf8" opacity="0.62"/><rect x="229.8" y="59.0" width="20.5" height="13.0" rx="2" fill="#38bdf8" opacity="0.57"/><rect x="261.8" y="59.0" width="20.5" height="13.0" rx="2" fill="#38bdf8" opacity="0.57"/><rect x="293.8" y="61.6" width="20.5" height="10.4" rx="2" fill="#38bdf8" opacity="0.55"/></svg><table>
-<tr><th>file</th><th>commits</th><th>LOC</th><th>churn score</th></tr>
-<tr><td class="path">src/pulse/pricing.py</td><td class="num">23</td><td class="num">18</td><td class="num">32.8</td></tr>
-<tr><td class="path">src/pulse/app.py</td><td class="num">15</td><td class="num">10</td><td class="num">19.7</td></tr>
-<tr><td class="path">src/pulse/store.py</td><td class="num">10</td><td class="num">8</td><td class="num">12.8</td></tr>
-<tr><td class="path">README.md</td><td class="num">9</td><td class="num">18</td><td class="num">12.8</td></tr>
-<tr><td class="path">src/pulse/report.py</td><td class="num">8</td><td class="num">14</td><td class="num">11.0</td></tr>
-<tr><td class="path">tests/test_pricing.py</td><td class="num">8</td><td class="num">10</td><td class="num">10.5</td></tr>
-<tr><td class="path">web/src/app.js</td><td class="num">7</td><td class="num">5</td><td class="num">8.6</td></tr>
-<tr><td class="path">tests/test_store.py</td><td class="num">5</td><td class="num">10</td><td class="num">6.6</td></tr>
-</table>
-<h2>Dependency graph</h2>
-<div class="sub">12 modules parsed · 5 internal imports · 0 parse failures</div>
-<div style="margin-top:10px">Never imported (2):</div><table>
-<tr><td class="path">src/pulse/legacy_exporter.py</td></tr>
-<tr><td class="path">src/pulse/report.py</td></tr>
-</table>
-<footer>Generated by repo-radar · 2026-11-23 09:15 UTC · every number above was measured by this scan. </footer></div></body></html>
+<div class="faint" style="font-size:12px;margin:-4px 0 12px">commit count x file size · 92 commits · 2024-01-05 to 2024-09-10</div>
+<div class="panel churn">
+<div class="churn-row"><span class="churn-name mono">src/pulse/pricing.py</span><span class="churn-track"><i class="churn-fill" style="width:100.0%"></i></span><span class="churn-meta">23 commits · 18 LOC · score 32.8</span></div>
+<div class="churn-row"><span class="churn-name mono">src/pulse/app.py</span><span class="churn-track"><i class="churn-fill" style="width:60.3%"></i></span><span class="churn-meta">15 commits · 10 LOC · score 19.7</span></div>
+<div class="churn-row"><span class="churn-name mono">src/pulse/store.py</span><span class="churn-track"><i class="churn-fill" style="width:39.2%"></i></span><span class="churn-meta">10 commits · 8 LOC · score 12.8</span></div>
+<div class="churn-row"><span class="churn-name mono">README.md</span><span class="churn-track"><i class="churn-fill" style="width:39.1%"></i></span><span class="churn-meta">9 commits · 18 LOC · score 12.8</span></div>
+<div class="churn-row"><span class="churn-name mono">src/pulse/report.py</span><span class="churn-track"><i class="churn-fill" style="width:33.5%"></i></span><span class="churn-meta">8 commits · 14 LOC · score 11.0</span></div>
+<div class="churn-row"><span class="churn-name mono">tests/test_pricing.py</span><span class="churn-track"><i class="churn-fill" style="width:32.1%"></i></span><span class="churn-meta">8 commits · 10 LOC · score 10.5</span></div>
+<div class="churn-row"><span class="churn-name mono">web/src/app.js</span><span class="churn-track"><i class="churn-fill" style="width:26.2%"></i></span><span class="churn-meta">7 commits · 5 LOC · score 8.6</span></div>
+<div class="churn-row"><span class="churn-name mono">tests/test_store.py</span><span class="churn-track"><i class="churn-fill" style="width:20.1%"></i></span><span class="churn-meta">5 commits · 10 LOC · score 6.6</span></div>
+</div>
+<h2>Dependency graph</h2><div class="panel">
+<div class="muted" style="font-size:12.5px">12 modules parsed · 5 internal imports · 0 parse failures</div>
+<div class="f-title" style="margin-top:10px">Never imported (2)</div><div class="diff-list">
+<span class="path">src/pulse/legacy_exporter.py</span>
+<span class="path">src/pulse/report.py</span>
+</div>
+</div>
+<footer><span>Generated by repo-radar v1.1.0 · 2026-12-23 06:17 UTC · every number above was measured by this scan.</span><a href="https://github.com/kele-tao/repo-radar">github.com/kele-tao/repo-radar</a></footer></main><script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme-toggle');
+  function applyTheme(name) {
+    if (name === 'light') { root.setAttribute('data-theme', 'light'); }
+    else { root.removeAttribute('data-theme'); }
+  }
+  try {
+    if (localStorage.getItem('repo-radar-theme') === 'light') { applyTheme('light'); }
+  } catch (err) { /* file:// pages may have storage disabled */ }
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      applyTheme(next);
+      try { localStorage.setItem('repo-radar-theme', next); } catch (err) { /* ignore */ }
+    });
+  }
+  var rows = Array.prototype.slice.call(document.querySelectorAll('tr.finding'));
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
+  var search = document.getElementById('finding-search');
+  var count = document.getElementById('findings-count');
+  var empty = document.getElementById('findings-empty');
+  var filters = { severity: 'all', query: '' };
+  function render() {
+    var visible = 0;
+    rows.forEach(function (row) {
+      var sev = row.getAttribute('data-sev');
+      var text = row.getAttribute('data-search') || '';
+      var show = (filters.severity === 'all' || sev === filters.severity)
+        && (!filters.query || text.indexOf(filters.query) !== -1);
+      row.hidden = !show;
+      if (show) { visible += 1; }
+    });
+    buttons.forEach(function (button) {
+      button.classList.toggle('active', button.getAttribute('data-filter') === filters.severity);
+    });
+    if (count) { count.textContent = 'Showing ' + visible + ' of ' + rows.length + ' findings'; }
+    if (empty) { empty.hidden = !(rows.length > 0 && visible === 0); }
+  }
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      filters.severity = button.getAttribute('data-filter');
+      render();
+    });
+  });
+  if (search) {
+    search.addEventListener('input', function () {
+      filters.query = search.value.trim().toLowerCase();
+      render();
+    });
+  }
+  document.addEventListener('keydown', function (event) {
+    if (event.key === '/' && search && document.activeElement !== search) {
+      event.preventDefault();
+      search.focus();
+    }
+  });
+  render();
+})();
+</script></body></html>

@@ -3,8 +3,8 @@
     {
       "files": 549,
       "code_lines": 5750,
-      "median_ms": 312.0,
-      "best_ms": 270.5,
+      "median_ms": 268.4,
+      "best_ms": 267.6,
       "score": 70.8,
       "findings": 1,
       "requested_files": 500
@@ -12,8 +12,8 @@
     {
       "files": 2049,
       "code_lines": 22850,
-      "median_ms": 1997.8,
-      "best_ms": 1843.4,
+      "median_ms": 1244.2,
+      "best_ms": 1156.5,
       "score": 69.7,
       "findings": 1,
       "requested_files": 2000
@@ -21,8 +21,8 @@
     {
       "files": 5049,
       "code_lines": 57050,
-      "median_ms": 4223.6,
-      "best_ms": 3869.5,
+      "median_ms": 3375.0,
+      "best_ms": 3352.3,
       "score": 69.6,
       "findings": 1,
       "requested_files": 5000
@@ -31,12 +31,12 @@
   "corpus": {
     "files": 76,
     "code_lines": 300001,
-    "median_ms": 1057.3,
-    "best_ms": 1037.7,
+    "median_ms": 795.6,
+    "best_ms": 780.4,
     "score": 16.5,
     "findings": 227,
     "mb": 5.01
   },
-  "python": "3.12.10",
+  "python": "3.12.13",
   "platform": "Windows"
 }
